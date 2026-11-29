@@ -1,0 +1,4 @@
+# Minimal deps for the daily "Update profile art" workflow.
+# scripts/requirements.txt also has the image tools used for one-off art.
+requests==2.34.2
+beautifulsoup4==4.12.3
