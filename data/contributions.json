@@ -1,18 +1,18 @@
 {
   "username": "Aarush2099",
-  "generated_at": "2026-11-28T15:34:22Z",
+  "generated_at": "2026-11-29T15:36:20Z",
   "range": {
-    "start": "2025-11-29",
-    "end": "2026-11-28"
+    "start": "2025-11-30",
+    "end": "2026-11-29"
   },
-  "total_contributions": 1473,
-  "total": 1473,
-  "active_days": 287,
+  "total_contributions": 1467,
+  "total": 1467,
+  "active_days": 286,
   "current_streak": {
     "length": 123
   },
   "longest_streak": {
-    "length": 145
+    "length": 144
   },
   "streak": 123,
   "best_day": {
@@ -70,7 +70,7 @@
     },
     {
       "month": "2026-11",
-      "total": 34
+      "total": 35
     }
   ],
   "months": [
@@ -120,14 +120,10 @@
     },
     {
       "label": "Nov",
-      "count": 34
+      "count": 35
     }
   ],
   "days": [
-    {
-      "date": "2025-11-29",
-      "count": 7
-    },
     {
       "date": "2025-11-30",
       "count": 9
@@ -1582,7 +1578,11 @@
     },
     {
       "date": "2026-11-28",
-      "count": 2
+      "count": 3
+    },
+    {
+      "date": "2026-11-29",
+      "count": 0
     }
   ]
 }
