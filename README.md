@@ -10,5 +10,9 @@
 </div>
 
 <p align="center">
+I'm <strong>Aarush Mahajan</strong>, a Computer Science (B.Tech) student at Manipal University Jaipur and a TKS Innovate student. I work on accessibility, climate, and space-tech projects — from AI-assisted vision and Braille tools to a satellite conjunction research prototype.
+</p>
+
+<p align="center">
 <a href="https://www.linkedin.com/in/aarush007">linkedin</a> &nbsp;/&nbsp; <a href="https://github.com/Aarush2099">github</a>
 </p>
