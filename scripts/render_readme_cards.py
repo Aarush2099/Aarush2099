@@ -486,7 +486,7 @@ def level(count):
 
 
 def heatmap_card(data):
-    days = data["days"][-365:]
+    days = data["days"]
     if not days:
         raise ValueError("contribution data must include at least one day")
     first_date = datetime.date.fromisoformat(days[0]["date"])
@@ -597,6 +597,20 @@ def render(data):
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Render profile README cards.")
+    parser.add_argument(
+        "--only",
+        choices=("contributions", "all"),
+        default="all",
+        help="Render only the contribution cards, or every card.",
+    )
+    args = parser.parse_args()
     with open(DATA_PATH, encoding="utf-8") as source:
         contribution_data = json.load(source)
-    render(contribution_data)
+    if args.only == "contributions":
+        heatmap_card(contribution_data)
+        activity_card(contribution_data)
+    else:
+        render(contribution_data)

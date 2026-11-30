@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
-"""Fetch GitHub contribution data and write the profile-card data file."""
+"""Fetch GitHub contribution data and write the profile-card data file.
+
+Prefers the GitHub GraphQL contributionsCollection (the same last-year
+window GitHub shows on the profile). Falls back to the public HTML
+calendar if no token is available.
+
+In GitHub Actions, GITHUB_TOKEN is enough for the public calendar. It
+cannot see private contributions that are hidden on the profile
+(restrictedContributionsCount). If that count is ever non-zero, store a
+classic PAT with `read:user` as the PROFILE_CONTRIBUTIONS_TOKEN secret
+so the workflow can query as the user.
+"""
 
 import datetime
 import json
 import os
 import re
+import subprocess
 
 import requests
 from bs4 import BeautifulSoup
@@ -13,8 +25,113 @@ USER = os.environ.get("GH_PROFILE_USER", "Aarush2099")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT_PATH = os.path.join(ROOT, "data", "contributions.json")
 
+GRAPHQL_QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      startedAt
+      endedAt
+      restrictedContributionsCount
+      contributionCalendar {
+        totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+          }
+        }
+      }
+    }
+  }
+}
+"""
 
-def fetch_days():
+
+def _auth_token():
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        return token
+    try:
+        result = subprocess.run(
+            ["gh", "auth", "token"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
+def _days_from_calendar(calendar):
+    days = []
+    for week in calendar.get("weeks", []):
+        for day in week.get("contributionDays", []):
+            date = day.get("date")
+            if not date:
+                continue
+            days.append({"date": date, "count": int(day.get("contributionCount") or 0)})
+    days.sort(key=lambda day: day["date"])
+    return days
+
+
+def fetch_days_graphql():
+    token = _auth_token()
+    payload = {"query": GRAPHQL_QUERY, "variables": {"login": USER}}
+    data = None
+    if token:
+        response = requests.post(
+            "https://api.github.com/graphql",
+            json=payload,
+            headers={
+                "Authorization": "bearer {}".format(token),
+                "User-Agent": "profile-art/1.0",
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
+        data = response.json()
+    else:
+        try:
+            result = subprocess.run(
+                [
+                    "gh",
+                    "api",
+                    "graphql",
+                    "-f",
+                    "query={}".format(GRAPHQL_QUERY),
+                    "-f",
+                    "login={}".format(USER),
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if result.returncode != 0:
+            return None
+        data = json.loads(result.stdout)
+
+    if not data or data.get("errors"):
+        raise RuntimeError("GraphQL contribution query failed: {}".format(data))
+    collection = data["data"]["user"]["contributionsCollection"]
+    calendar = collection["contributionCalendar"]
+    days = _days_from_calendar(calendar)
+    if not days:
+        raise RuntimeError("No contribution calendar days returned by GraphQL")
+    return {
+        "days": days,
+        "restricted": int(collection.get("restrictedContributionsCount") or 0),
+        "source": "graphql",
+    }
+
+
+def fetch_days_html():
     url = "https://github.com/users/{}/contributions".format(USER)
     response = requests.get(
         url,
@@ -41,7 +158,17 @@ def fetch_days():
     if not days:
         raise RuntimeError("No contribution calendar days found in GitHub HTML")
     days.sort(key=lambda day: day["date"])
-    return days[-365:]
+    # Keep the full last-year calendar GitHub returns (52–53 weeks), not a
+    # sliced 365-day window that drops the first day of a 366-day year.
+    return {"days": days, "restricted": None, "source": "html"}
+
+
+def fetch_days():
+    try:
+        return fetch_days_graphql()
+    except Exception as error:
+        print("GraphQL fetch failed ({}); falling back to public HTML.".format(error))
+        return fetch_days_html()
 
 
 def streaks(days, today):
@@ -60,7 +187,7 @@ def streaks(days, today):
     return current, longest
 
 
-def build_data(days, today):
+def build_data(days, today, source="graphql", restricted=None):
     if not days:
         raise ValueError("At least one contribution day is required")
     total = sum(day["count"] for day in days)
@@ -84,14 +211,16 @@ def build_data(days, today):
         for item in monthly
     ]
 
-    return {
+    payload = {
         "username": USER,
         "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime(
             "%Y-%m-%dT%H:%M:%SZ"
         ),
+        "source": source,
         "range": {"start": days[0]["date"], "end": days[-1]["date"]},
         "total_contributions": total,
         "total": total,
+        "restricted_contributions_count": restricted,
         "active_days": active_days,
         "current_streak": {"length": current},
         "longest_streak": {"length": longest},
@@ -102,23 +231,37 @@ def build_data(days, today):
         "months": card_months,
         "days": days,
     }
+    return payload
 
 
 def main():
     today = datetime.date.today()
-    days = fetch_days()
-    data = build_data(days, today)
+    fetched = fetch_days()
+    data = build_data(
+        fetched["days"],
+        today,
+        source=fetched["source"],
+        restricted=fetched["restricted"],
+    )
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as output:
         json.dump(data, output, indent=2)
         output.write("\n")
     print(
-        "Wrote {}: {} contributions, {} day current streak".format(
+        "Wrote {}: {} contributions, {} day current streak (source={}, restricted={})".format(
             os.path.normpath(OUTPUT_PATH),
             data["total_contributions"],
             data["current_streak"]["length"],
+            data["source"],
+            data["restricted_contributions_count"],
         )
     )
+    if data["restricted_contributions_count"]:
+        print(
+            "Note: {} private contributions are hidden on the public profile. "
+            "Add a read:user PAT as PROFILE_CONTRIBUTIONS_TOKEN so the daily "
+            "workflow can include them.".format(data["restricted_contributions_count"])
+        )
 
 
 if __name__ == "__main__":

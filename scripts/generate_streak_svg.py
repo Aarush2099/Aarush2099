@@ -5,16 +5,46 @@ Usage: python generate_streak_svg.py [username] [output.svg]
 """
 import sys, json, os, datetime, urllib.request
 
-USER = sys.argv[1] if len(sys.argv) > 1 else "AVIVASHISHTA29"
+USER = sys.argv[1] if len(sys.argv) > 1 else "Aarush2099"
 OUT  = sys.argv[2] if len(sys.argv) > 2 else "streak.svg"
 
+def _level(count):
+    if count == 0:
+        return 0
+    if count <= 5:
+        return 1
+    if count <= 15:
+        return 2
+    if count <= 30:
+        return 3
+    return 4
+
+
+def _from_local(path):
+    raw = json.load(open(path, encoding="utf-8"))
+    days = raw["days"]
+    return {
+        "contributions": [
+            {"date": day["date"], "count": day["count"], "level": _level(day["count"])}
+            for day in days
+        ],
+        "total": {"lastYear": raw["total_contributions"]},
+    }
+
+
 def get_data(user):
+    local = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data",
+        "contributions.json",
+    )
+    if os.path.exists(local):
+        return _from_local(local)
     url = f"https://github-contributions-api.jogruber.de/v4/{user}?y=last"
     try:
         with urllib.request.urlopen(url, timeout=25) as r:
             return json.loads(r.read().decode())
     except Exception as e:
-        # fallback to a local snapshot if the API is unreachable
         here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "contrib.json")
         if os.path.exists(here):
             print("API failed (%s); using local contrib.json" % e)
@@ -27,7 +57,7 @@ total = data["total"]["lastYear"]
 
 # ---- layout ----
 CELL, GAP, RAD, LEFT, TOP = 13, 3, 2.5, 34, 24
-COLORS = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
+COLORS = ["#1b2230", "#1a3be0", "#2f55ff", "#6280ff", "#94a8ff"]
 FLASH = "#b4ffaa"
 GRAY = "#7d8590"
 MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
