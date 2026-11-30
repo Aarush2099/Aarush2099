@@ -156,6 +156,10 @@ def wrap(value, limit):
 
 def hero_card():
     height = 360
+    # The left column is unchanged. The right column fills the open space
+    # beside the name with a typographic lockup in the same paper, serif,
+    # and blue-italic language as the rest of the profile.
+    right_x = 508
     body = """
 <rect width="{width}" height="{height}" rx="14" fill="{paper}"/>
 <g class="f" {first_delay}>
@@ -165,6 +169,16 @@ def hero_card():
 {first_name}
 {last_name}
 {student_line}
+<g class="r" {role_delay}>
+  {role_kicker}
+  {role_line}
+  {role_org}
+</g>
+<g class="r" {focus_delay}>
+  {focus_kicker}
+  {focus_line_1}
+  {focus_line_2}
+</g>
 """.format(
         width=W,
         height=height,
@@ -186,12 +200,38 @@ def hero_card():
         student_line=text(
             48, 318, escape(HERO_LINE_2), SANS, 18, INK_SOFT, at=0.55,
         ),
+        role_delay=delay(0.65),
+        role_kicker=text(
+            right_x, 128, escape("ROLE"), MONO, 12, MUTED, class_name="",
+            extra='letter-spacing="1"',
+        ),
+        role_line=text(
+            right_x, 172, escape("Director of Ops"), SERIF, 32, INK,
+            class_name="",
+        ),
+        role_org=text(
+            right_x, 210, escape("at YRI"), SERIF, 32, BLUE, class_name="",
+            extra='font-style="italic"',
+        ),
+        focus_delay=delay(0.85),
+        focus_kicker=text(
+            right_x, 258, escape("FOCUS"), MONO, 12, MUTED, class_name="",
+            extra='letter-spacing="1"',
+        ),
+        focus_line_1=text(
+            right_x, 292, escape("Accessibility, climate,"), SANS, 18, INK_SOFT,
+            class_name="",
+        ),
+        focus_line_2=text(
+            right_x, 318, escape("and space-tech"), SANS, 18, INK_SOFT,
+            class_name="",
+        ),
     )
     write_card(
         "hero.svg",
         svg(
             W, height, body,
-            "{} {}. {}. {}.".format(
+            "{} {}. {}. {}. Director of Ops at YRI. Accessibility, climate, and space-tech.".format(
                 NAME_FIRST, NAME_LAST, HERO_LINE_1, HERO_LINE_2
             ),
             ["serif", "serif-i", "sans", "mono"],

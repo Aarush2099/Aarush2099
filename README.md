@@ -1,6 +1,6 @@
 <!-- Animated SVG cards are rendered by scripts/render_readme_cards.py and refreshed daily by .github/workflows/update-profile-art.yml. -->
 <div align="center">
-<a href="https://www.linkedin.com/in/aarush007"><img src="./cards/hero.svg" width="100%" alt="Aarush Mahajan. Computer Science (B.Tech) at Manipal University Jaipur. TKS Innovate Student." /></a><br>
+<a href="https://www.linkedin.com/in/aarush007"><img src="./cards/hero.svg" width="100%" alt="Aarush Mahajan. Computer Science (B.Tech) at Manipal University Jaipur. TKS Innovate Student. Director of Ops at YRI. Accessibility, climate, and space-tech." /></a><br>
 <img src="./cards/heatmap.svg" width="100%" alt="Aarush's contribution graph, refreshed daily" /><br>
 <img src="./cards/activity.svg" width="100%" alt="GitHub contributions in the last 12 months, by month, with streak statistics" /><br>
 <a href="https://github.com/Aarush2099"><img src="./cards/build.svg" width="33.333%" alt="BUILD" /></a><a href="https://github.com/Aarush2099?tab=repositories"><img src="./cards/explore.svg" width="33.333%" alt="EXPLORE" /></a><a href="https://www.linkedin.com/in/aarush007"><img src="./cards/learn.svg" width="33.333%" alt="LEARN" /></a><br>
@@ -10,7 +10,7 @@
 </div>
 
 <p align="center">
-I'm <strong>Aarush Mahajan</strong>, a Computer Science (B.Tech) student at Manipal University Jaipur and a TKS Innovate student. I work on accessibility, climate, and space-tech projects — from AI-assisted vision and Braille tools to a satellite conjunction research prototype.
+I'm <strong>Aarush Mahajan</strong>, a Computer Science (B.Tech) student at Manipal University Jaipur, a TKS Innovate student, and Director of Ops at YRI. I work on accessibility, climate, and space-tech projects — from AI-assisted vision and Braille tools to a satellite conjunction research prototype.
 </p>
 
 <p align="center">
