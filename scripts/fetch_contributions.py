@@ -165,10 +165,14 @@ def fetch_days_html():
 
 def fetch_days():
     try:
-        return fetch_days_graphql()
+        fetched = fetch_days_graphql()
     except Exception as error:
         print("GraphQL fetch failed ({}); falling back to public HTML.".format(error))
         return fetch_days_html()
+    if not fetched:
+        print("GraphQL fetch returned no data; falling back to public HTML.")
+        return fetch_days_html()
+    return fetched
 
 
 def streaks(days, today):
