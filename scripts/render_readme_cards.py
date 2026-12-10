@@ -295,10 +295,24 @@ def tile_card(name, label, colour, text_colour, value, blurb, start_delay):
 
 def activity_card(data):
     height = 340
-    monthly = data["monthly"][-12:]
+    month_totals = {}
+    for day in data["days"]:
+        month = day["date"][:7]
+        month_totals[month] = month_totals.get(month, 0) + day["count"]
+    monthly = [
+        {"month": month, "total": total}
+        for month, total in sorted(month_totals.items())
+    ]
     max_count = max((month["total"] for month in monthly), default=0) or 1
     left, right, baseline, max_height, gap = 40, 600, 292, 140, 10
     bar_width = (right - left - gap * (len(monthly) - 1)) / max(len(monthly), 1)
+    month_labels = [
+        datetime.date.fromisoformat(month["month"] + "-01").strftime("%b")
+        for month in monthly
+    ]
+    repeated_months = {
+        label for label in month_labels if month_labels.count(label) > 1
+    }
     top_month = max(
         range(len(monthly)), key=lambda index: monthly[index]["total"],
         default=-1,
@@ -309,7 +323,13 @@ def activity_card(data):
         bar_height = max(4, round(count / max_count * max_height))
         x = left + index * (bar_width + gap)
         month_date = datetime.date.fromisoformat(month["month"] + "-01")
-        label = month_date.strftime("%b")
+        short_label = month_date.strftime("%b")
+        label = (
+            month_date.strftime("%b '%y")
+            if short_label in repeated_months
+            else short_label
+        )
+        label_size = 9 if short_label in repeated_months else 11
         colour = BLUE if index == top_month else INK
         start_delay = 2.2 + index * 0.07
         bars.append(
@@ -322,7 +342,7 @@ def activity_card(data):
         bars.append(
             text(
                 "{:.1f}".format(x + bar_width / 2), baseline + 22,
-                escape(label), MONO, 11, MUTED, class_name="f",
+                escape(label), MONO, label_size, MUTED, class_name="f",
                 at=start_delay, extra='text-anchor="middle"',
             )
         )
@@ -498,7 +518,8 @@ def heatmap_card(data):
     for index, day in enumerate(days):
         column, row = divmod(index + leading_days, 7)
         day_date = datetime.date.fromisoformat(day["date"])
-        if day_date.day <= 7 and (day_date.year, day_date.month) not in seen_months and row == 0:
+        month_key = (day_date.year, day_date.month)
+        if month_key not in seen_months:
             seen_months.add((day_date.year, day_date.month))
             months.append((column, day_date.strftime("%b")))
         count = day["count"]
@@ -518,15 +539,22 @@ def heatmap_card(data):
 
     columns = (len(days) + leading_days + 6) // 7
     right = grid_x + columns * step - 3
+    legend_x = right - len(BLUE_LEVELS) * 14
+    less_right = legend_x - 8
+    legend_left = less_right - len("less") * 11 * 0.6
+    more_left = legend_x + len(BLUE_LEVELS) * 14 + 2
+    legend_right = more_left + len("more") * 11 * 0.6
     month_labels = "".join(
         text(
             grid_x + column * step, grid_y + 7 * step + 16,
             escape(month), MONO, 11, MUTED, class_name="",
         )
         for column, month in months
-        if column < columns - 12
+        if (
+            grid_x + column * step + len(month) * 11 * 0.6 <= legend_left
+            or grid_x + column * step >= legend_right
+        )
     )
-    legend_x = right - len(BLUE_LEVELS) * 14
     legend = "".join(
         '<rect x="{}" y="{}" width="11" height="11" rx="2.5" fill="{}"/>'.format(
             legend_x + index * 14, grid_y + 7 * step + 6, colour

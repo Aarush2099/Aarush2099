@@ -1,8 +1,7 @@
 <!-- Animated SVG cards are rendered by scripts/render_readme_cards.py and refreshed daily by .github/workflows/update-profile-art.yml. -->
 <div align="center">
 <a href="https://www.linkedin.com/in/aarush007"><img src="./cards/hero.svg" width="100%" alt="Aarush Mahajan. Computer Science (B.Tech) at Manipal University Jaipur. TKS Innovate Student. Director of Ops at YRI. Accessibility, climate, and space-tech." /></a><br>
-<img src="./cards/heatmap.svg" width="100%" alt="Aarush's contribution graph, refreshed daily" /><br>
-<img src="./cards/activity.svg" width="100%" alt="GitHub contributions in the last 12 months, by month, with streak statistics" /><br>
+<img src="./contrib-heatmap.svg" width="100%" alt="Aarush's contribution graph and monthly activity, refreshed daily" /><br>
 <a href="https://github.com/Aarush2099"><img src="./cards/build.svg" width="33.333%" alt="BUILD" /></a><a href="https://github.com/Aarush2099?tab=repositories"><img src="./cards/explore.svg" width="33.333%" alt="EXPLORE" /></a><a href="https://www.linkedin.com/in/aarush007"><img src="./cards/learn.svg" width="33.333%" alt="LEARN" /></a><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./cards/title-coding-dark.svg" /><img src="./cards/title-coding-light.svg" width="100%" alt="What I'm coding" /></picture><br>
 <a href="https://github.com/Aarush2099/TKS-Create-Aegis-Orbit"><img src="./cards/repo-tks.svg" width="33.333%" alt="TKS-Create-Aegis-Orbit — satellite conjunction research prototype" /></a><a href="https://github.com/Aarush2099/SightCom"><img src="./cards/repo-sightcom.svg" width="33.333%" alt="SightCom — AI accessibility app for people who are blind or visually impaired" /></a><a href="https://github.com/Aarush2099/Tactile-Text"><img src="./cards/repo-tactile-text.svg" width="33.333%" alt="Tactile-Text — Flutter app for text-to-Braille and audio" /></a><br>

@@ -1,112 +1,122 @@
 #!/usr/bin/env python3
-"""Generate an animated GitHub-streak SVG (squares light up one by one).
-Works standalone; designed to run in a GitHub Action daily to stay live.
+"""Generate the combined animated contribution cards.
 Usage: python generate_streak_svg.py [username] [output.svg]
 """
-import sys, json, os, datetime, urllib.request
+import copy
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
 
-USER = sys.argv[1] if len(sys.argv) > 1 else "Aarush2099"
-OUT  = sys.argv[2] if len(sys.argv) > 2 else "streak.svg"
+from render_readme_cards import activity_card, heatmap_card
 
-def _level(count):
-    if count == 0:
-        return 0
-    if count <= 5:
-        return 1
-    if count <= 15:
-        return 2
-    if count <= 30:
-        return 3
-    return 4
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SVG_NS = "http://www.w3.org/2000/svg"
+ET.register_namespace("", SVG_NS)
 
 
-def _from_local(path):
-    raw = json.load(open(path, encoding="utf-8"))
-    days = raw["days"]
-    return {
-        "contributions": [
-            {"date": day["date"], "count": day["count"], "level": _level(day["count"])}
-            for day in days
-        ],
-        "total": {"lastYear": raw["total_contributions"]},
-    }
-
-
-def get_data(user):
-    local = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "data",
-        "contributions.json",
+def _read_card(path):
+    root = ET.parse(path).getroot()
+    view_box = root.get("viewBox", "").split()
+    if len(view_box) != 4:
+        raise ValueError("{} has no valid viewBox".format(path))
+    width, height = (int(float(value)) for value in view_box[2:])
+    style = next(
+        (
+            element.text or ""
+            for element in root
+            if element.tag == "{{{}}}style".format(SVG_NS)
+        ),
+        "",
     )
-    if os.path.exists(local):
-        return _from_local(local)
-    url = f"https://github-contributions-api.jogruber.de/v4/{user}?y=last"
-    try:
-        with urllib.request.urlopen(url, timeout=25) as r:
-            return json.loads(r.read().decode())
-    except Exception as e:
-        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "contrib.json")
-        if os.path.exists(here):
-            print("API failed (%s); using local contrib.json" % e)
-            return json.load(open(here))
-        raise
+    return root, width, height, style
 
-data = get_data(USER)
-contribs = data["contributions"]
-total = data["total"]["lastYear"]
 
-# ---- layout ----
-CELL, GAP, RAD, LEFT, TOP = 13, 3, 2.5, 34, 24
-COLORS = ["#1b2230", "#1a3be0", "#2f55ff", "#6280ff", "#94a8ff"]
-FLASH = "#b4ffaa"
-GRAY = "#7d8590"
-MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
-
-n = len(contribs)
-NW = (n + 6) // 7
-W = LEFT + NW*(CELL+GAP) + 6
-H = TOP + 7*(CELL+GAP) + 22
-
-# timing (seconds)
-REVEAL, DUR = 3.6, 0.55
-maxorder = (NW-1) + 6*0.55
-
-rects, labels = [], []
-sd = datetime.date.fromisoformat(contribs[0]["date"])
-last_m = None
-for wk in range(NW):
-    d = sd + datetime.timedelta(days=wk*7)
-    if d.month != last_m:
-        last_m = d.month
-        labels.append(f'<text class="lbl" x="{LEFT+wk*(CELL+GAP)}" y="{TOP-8}">{MONTHS[d.month-1]}</text>')
-for name, r in [("Mon",1),("Wed",3),("Fri",5)]:
-    labels.append(f'<text class="lbl" x="2" y="{TOP+r*(CELL+GAP)+CELL-2}">{name}</text>')
-
-for i, c in enumerate(contribs):
-    wk, row, lvl = i//7, i%7, c["level"]
-    x = LEFT + wk*(CELL+GAP); y = TOP + row*(CELL+GAP)
-    delay = round((wk + row*0.55)/maxorder * REVEAL, 3)
-    cls = "c g" if lvl >= 1 else "c e"
-    rects.append(
-        f'<rect class="{cls}" x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="{RAD}" '
-        f'fill="{COLORS[lvl]}" style="animation-delay:{delay}s"/>'
+def _compose_cards(output_path, heatmap_path, activity_path):
+    cards = [
+        _read_card(heatmap_path),
+        _read_card(activity_path),
+    ]
+    height = sum(card[2] for card in cards)
+    outer = ET.Element(
+        "{{{}}}svg".format(SVG_NS),
+        {
+            "width": "880",
+            "height": str(height),
+            "viewBox": "0 0 880 {}".format(height),
+        },
     )
 
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
-<style>
-  text.lbl {{ fill:{GRAY}; font-size:13px; font-weight:600; }}
-  text.total {{ fill:#e6edf3; font-size:15px; font-weight:700; }}
-  .c {{ transform-box:fill-box; transform-origin:center; opacity:0; animation:pop {DUR}s ease-out both; }}
-  .g {{ animation:pop {DUR}s ease-out both, flash {DUR+0.15}s ease-out both; }}
-  @keyframes pop {{ 0%{{opacity:0;transform:scale(.2)}} 60%{{opacity:1;transform:scale(1.1)}} 100%{{opacity:1;transform:scale(1)}} }}
-  @keyframes flash {{ 0%{{filter:brightness(2.4)}} 45%{{filter:brightness(2.4)}} 100%{{filter:brightness(1)}} }}
-  @media (prefers-reduced-motion: reduce) {{ .c {{ opacity:1 !important; animation:none !important; }} }}
-</style>
-<rect width="{W}" height="{H}" fill="none"/>
-{''.join(labels)}
-{''.join(rects)}
-<text class="total" x="{LEFT}" y="{H-6}">{total:,} contributions in the last year</text>
-</svg>'''
+    font_rules = []
+    animation_styles = []
+    seen_fonts = set()
+    seen_animation_styles = set()
+    y = 0
+    ids = set()
+    for root, width, card_height, style in cards:
+        fonts = re.findall(r"@font-face\s*\{[^}]*\}", style)
+        for rule in fonts:
+            if rule not in seen_fonts:
+                seen_fonts.add(rule)
+                font_rules.append(rule)
+        animation_style = re.sub(r"@font-face\s*\{[^}]*\}", "", style).strip()
+        if animation_style and animation_style not in seen_animation_styles:
+            seen_animation_styles.add(animation_style)
+            animation_styles.append(animation_style)
 
-open(OUT, "w").write(svg)
-print(f"Wrote {OUT}: {n} days, {total:,} contributions, {len(svg)//1024} KB")
+        nested = ET.SubElement(
+            outer,
+            "{{{}}}svg".format(SVG_NS),
+            {
+                "x": "0",
+                "y": str(y),
+                "width": str(width),
+                "height": str(card_height),
+                "viewBox": "0 0 {} {}".format(width, card_height),
+            },
+        )
+        for child in root:
+            if child.tag == "{{{}}}style".format(SVG_NS):
+                continue
+            copied = copy.deepcopy(child)
+            for element in copied.iter():
+                identifier = element.get("id")
+                if identifier is not None:
+                    if identifier in ids:
+                        raise ValueError(
+                            "duplicate SVG id in composed cards: {}".format(identifier)
+                        )
+                    ids.add(identifier)
+            nested.append(copied)
+        y += card_height
+
+    style = ET.SubElement(outer, "{{{}}}style".format(SVG_NS))
+    style.text = "".join(font_rules + animation_styles)
+    outer.remove(style)
+    outer.insert(0, style)
+    ET.ElementTree(outer).write(
+        output_path,
+        encoding="unicode",
+        xml_declaration=False,
+    )
+    print("Wrote {}: 880x{}".format(output_path, height))
+
+
+def main():
+    output_path = sys.argv[2] if len(sys.argv) > 2 else "streak.svg"
+    data_path = os.path.join(ROOT, "data", "contributions.json")
+    with open(data_path, encoding="utf-8") as source:
+        data = json.load(source)
+
+    heatmap_card(data)
+    activity_card(data)
+    _compose_cards(
+        output_path,
+        os.path.join(ROOT, "cards", "heatmap.svg"),
+        os.path.join(ROOT, "cards", "activity.svg"),
+    )
+
+
+if __name__ == "__main__":
+    main()
