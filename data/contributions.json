@@ -1,29 +1,29 @@
 {
   "username": "Aarush2099",
-  "generated_at": "2026-12-10T20:07:08Z",
-  "source": "graphql",
+  "generated_at": "2026-12-11T09:47:59Z",
+  "source": "html",
   "range": {
     "start": "2025-12-07",
     "end": "2026-12-11"
   },
-  "total_contributions": 4233,
-  "total": 4233,
-  "restricted_contributions_count": 0,
-  "active_days": 312,
+  "total_contributions": 4235,
+  "total": 4235,
+  "restricted_contributions_count": null,
+  "active_days": 313,
   "current_streak": {
-    "length": 140
+    "length": 141
   },
   "longest_streak": {
-    "length": 140
+    "length": 141
   },
-  "streak": 140,
+  "streak": 141,
   "best_day": {
     "date": "2026-11-29",
-    "count": 135
+    "count": 137
   },
   "busiest": {
     "date": "2026-11-29",
-    "count": 135
+    "count": 137
   },
   "monthly": [
     {
@@ -72,7 +72,7 @@
     },
     {
       "month": "2026-12",
-      "total": 153
+      "total": 155
     }
   ],
   "months": [
@@ -122,7 +122,7 @@
     },
     {
       "label": "Dec",
-      "count": 153
+      "count": 155
     }
   ],
   "days": [
@@ -616,11 +616,11 @@
     },
     {
       "date": "2026-04-08",
-      "count": 9
+      "count": 10
     },
     {
       "date": "2026-04-09",
-      "count": 11
+      "count": 10
     },
     {
       "date": "2026-04-10",
@@ -952,11 +952,11 @@
     },
     {
       "date": "2026-07-01",
-      "count": 15
+      "count": 16
     },
     {
       "date": "2026-07-02",
-      "count": 10
+      "count": 9
     },
     {
       "date": "2026-07-03",
@@ -1480,11 +1480,11 @@
     },
     {
       "date": "2026-11-10",
-      "count": 14
+      "count": 15
     },
     {
       "date": "2026-11-11",
-      "count": 12
+      "count": 11
     },
     {
       "date": "2026-11-12",
@@ -1556,11 +1556,11 @@
     },
     {
       "date": "2026-11-29",
-      "count": 135
+      "count": 137
     },
     {
       "date": "2026-11-30",
-      "count": 24
+      "count": 22
     },
     {
       "date": "2026-12-01",
@@ -1600,11 +1600,11 @@
     },
     {
       "date": "2026-12-10",
-      "count": 2
+      "count": 3
     },
     {
       "date": "2026-12-11",
-      "count": 0
+      "count": 1
     }
   ]
 }
