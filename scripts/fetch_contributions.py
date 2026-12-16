@@ -17,6 +17,7 @@ import json
 import os
 import re
 import subprocess
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
 from bs4 import BeautifulSoup
@@ -89,6 +90,7 @@ def fetch_days_graphql():
             headers={
                 "Authorization": "bearer {}".format(token),
                 "User-Agent": "profile-art/1.0",
+                "Time-Zone": "Asia/Kolkata",
             },
             timeout=30,
         )
@@ -105,6 +107,8 @@ def fetch_days_graphql():
                     "query={}".format(GRAPHQL_QUERY),
                     "-f",
                     "login={}".format(USER),
+                    "-H",
+                    "Time-Zone: Asia/Kolkata",
                 ],
                 check=False,
                 capture_output=True,
@@ -132,6 +136,7 @@ def fetch_days_graphql():
 
 
 def fetch_days_html():
+    print("Note: the public HTML fallback uses UTC days.")
     url = "https://github.com/users/{}/contributions".format(USER)
     response = requests.get(
         url,
@@ -239,14 +244,29 @@ def build_data(days, today, source="graphql", restricted=None):
 
 
 def main():
-    today = datetime.date.today()
     fetched = fetch_days()
+    try:
+        today = datetime.datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    except ZoneInfoNotFoundError:
+        ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+        today = datetime.datetime.now(ist).date()
     data = build_data(
         fetched["days"],
         today,
         source=fetched["source"],
         restricted=fetched["restricted"],
     )
+    if os.path.exists(OUTPUT_PATH):
+        with open(OUTPUT_PATH, encoding="utf-8") as existing_file:
+            existing = json.load(existing_file)
+        previous = dict(existing)
+        current = dict(data)
+        previous.pop("generated_at", None)
+        current.pop("generated_at", None)
+        if previous == current:
+            print("Unchanged: {}".format(os.path.normpath(OUTPUT_PATH)))
+            return
+
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as output:
         json.dump(data, output, indent=2)
