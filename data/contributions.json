@@ -1,15 +1,15 @@
 {
   "username": "Aarush2099",
-  "generated_at": "2026-12-19T14:42:17Z",
+  "generated_at": "2026-12-19T18:54:02Z",
   "source": "graphql",
   "range": {
-    "start": "2025-12-14",
-    "end": "2026-12-19"
+    "start": "2025-12-21",
+    "end": "2026-12-20"
   },
-  "total_contributions": 4363,
-  "total": 4363,
+  "total_contributions": 4268,
+  "total": 4268,
   "restricted_contributions_count": 3693,
-  "active_days": 313,
+  "active_days": 306,
   "current_streak": {
     "length": 5
   },
@@ -72,7 +72,7 @@
     },
     {
       "month": "2026-12",
-      "total": 384
+      "total": 385
     }
   ],
   "months": [
@@ -122,38 +122,10 @@
     },
     {
       "label": "Dec",
-      "count": 384
+      "count": 385
     }
   ],
   "days": [
-    {
-      "date": "2025-12-14",
-      "count": 22
-    },
-    {
-      "date": "2025-12-15",
-      "count": 9
-    },
-    {
-      "date": "2025-12-16",
-      "count": 10
-    },
-    {
-      "date": "2025-12-17",
-      "count": 22
-    },
-    {
-      "date": "2025-12-18",
-      "count": 8
-    },
-    {
-      "date": "2025-12-19",
-      "count": 13
-    },
-    {
-      "date": "2025-12-20",
-      "count": 12
-    },
     {
       "date": "2025-12-21",
       "count": 15
@@ -1608,7 +1580,11 @@
     },
     {
       "date": "2026-12-19",
-      "count": 2
+      "count": 3
+    },
+    {
+      "date": "2026-12-20",
+      "count": 0
     }
   ]
 }
